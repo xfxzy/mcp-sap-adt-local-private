@@ -9,6 +9,6 @@
     "enabled": true
   },
   "files": {
-    "includes": ["src/**/*.ts", "tests/**/*.ts"]
+    "includes": ["src/**/*.ts", "tests/**/*.ts", "!src/vendor/adam/**"]
   }
 }

@@ -17,7 +17,7 @@ const valid = {
         language: "1",
         serverTimezone: "Asia/Shanghai",
       },
-      auth: { type: "basic", username: "DEMO_USER", credentialRef: "SAH" },
+      auth: { type: "basic", username: "SAP_USER", credentialRef: "SAH" },
       tls: {
         mode: "pinned",
         fingerprintSha256:
@@ -68,9 +68,23 @@ describe("systems configuration", () => {
     ).toThrow(/duplicate/i);
   });
 
-  it("rejects insecure connection shapes", () => {
+  it("accepts explicitly configured read-only HTTP", () => {
     const input = structuredClone(valid);
     input.systems[0].connection.protocol = "http";
-    expect(() => parseSystemsConfig(input)).toThrow(/https/i);
+    input.systems[0].access.adtDevelopmentWrite = false;
+    input.systems[0].access.businessApiWrite = false;
+    expect(parseSystemsConfig(input).systems[0].connection.protocol).toBe("http");
+  });
+
+  it("rejects HTTP write flags", () => {
+    const input = structuredClone(valid);
+    input.systems[0].connection.protocol = "http";
+    expect(() => parseSystemsConfig(input)).toThrow(/HTTP.*read-only/i);
+  });
+
+  it("rejects unsupported protocols", () => {
+    const input = structuredClone(valid);
+    input.systems[0].connection.protocol = "ftp";
+    expect(() => parseSystemsConfig(input)).toThrow();
   });
 });

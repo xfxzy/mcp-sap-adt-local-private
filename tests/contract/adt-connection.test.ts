@@ -80,6 +80,37 @@ describe("SAP HTTP and ADT connection", () => {
     expect(fixture.lastHeaders.cookie).toBeUndefined();
   });
 
+  it("returns the SAP localized exception message without echoing the response body", async () => {
+    const fixture = await startSapFixture({
+      responses: [{
+        status: 400,
+        body: `<?xml version="1.0" encoding="utf-8"?>
+          <exc:exception xmlns:exc="urn:sap:exception">
+            <message lang="EN">Standard tool display is not allowed</message>
+            <localizedMessage lang="ZH">无法使用标准工具显示 ZIVL_LOG_P</localizedMessage>
+            <properties>do-not-expose-other-properties</properties>
+          </exc:exception>`,
+      }],
+    });
+    fixtures.push(fixture);
+    await expect(
+      fixture.createSession().request({ method: "POST", path: "/sap/bc/adt/datapreview/freestyle", semantic: "read" }),
+    ).rejects.toMatchObject({
+      message: "SAP HTTP 400 Bad Request: 无法使用标准工具显示 ZIVL_LOG_P",
+    });
+    expect(fixture.requestCount).toBe(1);
+  });
+
+  it("keeps HTTP errors bounded when SAP returns HTML or malformed XML", async () => {
+    for (const body of ["<html><body>do-not-expose-html</body></html>", "<exception"] ) {
+      const fixture = await startSapFixture({ responses: [{ status: 400, body }] });
+      fixtures.push(fixture);
+      await expect(
+        fixture.createSession().request({ method: "GET", path: "/sap/bc/adt/test", semantic: "read" }),
+      ).rejects.toThrow(/^SAP HTTP 400 Bad Request$/);
+    }
+  });
+
   it("maps ADT requests and keeps where-used POST semantically read-only", async () => {
     const fixture = await startSapFixture({ responses: [503, 200] });
     fixtures.push(fixture);

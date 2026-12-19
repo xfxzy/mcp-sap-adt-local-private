@@ -1,16 +1,27 @@
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
+
+function npmInvocation(): { command: string; prefix: string[] } {
+  const npmCli = process.env.npm_execpath;
+  if (!npmCli) throw new Error("npm_execpath is required for package tests");
+  return { command: process.execPath, prefix: [npmCli] };
+}
 
 describe("npm package contents", () => {
   it("ships runtime, config, docs, and skills without license enforcement modules", async () => {
     const root = fileURLToPath(new URL("../../", import.meta.url));
-    await execAsync("npm.cmd run build", { cwd: root, windowsHide: true });
-    const { stdout } = await execAsync(
-      "npm.cmd pack --dry-run --json --ignore-scripts",
+    const npm = npmInvocation();
+    await execFileAsync(npm.command, [...npm.prefix, "run", "build"], {
+      cwd: root,
+      windowsHide: true,
+    });
+    const { stdout } = await execFileAsync(
+      npm.command,
+      [...npm.prefix, "pack", "--dry-run", "--json", "--ignore-scripts"],
       { cwd: root, windowsHide: true },
     );
     const files = (
@@ -24,5 +35,5 @@ describe("npm package contents", () => {
         /activation|trial|machine-id|license-server/i.test(file),
       ),
     ).toEqual([]);
-  }, 90_000);
+  }, 30_000);
 });

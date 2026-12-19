@@ -3,7 +3,7 @@ import { validateReadQuery } from "../../src/sql/validate-read-query.js";
 
 const allowed = [
   "SELECT matnr, mtart FROM mara WHERE matnr = '1'",
-  "SELECT a~matnr, b~bwkey FROM mara AS a INNER JOIN mbew AS b ON a~matnr = b~matnr WHERE b~bwkey = '1000'",
+  "SELECT a~matnr, b~bwkey FROM mara AS a INNER JOIN mbew AS b ON a~matnr = b~matnr WHERE b~bwkey = 'TEST'",
   "SELECT COUNT(*) AS cnt FROM mara WHERE mtart = 'FERT'",
 ];
 
@@ -35,13 +35,13 @@ describe("validateReadQuery", () => {
   it("keeps a lower explicit row limit and lowers an excessive one", () => {
     expect(
       validateReadQuery(
-        "SELECT bukrs FROM t001 WHERE bukrs = '1000' UP TO 20 ROWS",
+        "SELECT bukrs FROM t001 WHERE bukrs = 'TEST' UP TO 20 ROWS",
         500,
       ).rowLimit,
     ).toBe(20);
     expect(
       validateReadQuery(
-        "SELECT bukrs FROM t001 WHERE bukrs = '1000' UP TO 900 ROWS",
+        "SELECT bukrs FROM t001 WHERE bukrs = 'TEST' UP TO 900 ROWS",
         500,
       ).sql,
     ).toMatch(/UP TO 500 ROWS$/i);

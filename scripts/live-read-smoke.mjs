@@ -29,7 +29,7 @@ const calls = [
     "read_table",
     {
       systemId,
-      sql: "SELECT bukrs, butxt FROM t001 WHERE bukrs = '1000'",
+      sql: "SELECT bukrs, butxt FROM t001 WHERE bukrs = 'TEST'",
       maxRows: 10,
     },
   ],

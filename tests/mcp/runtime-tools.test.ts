@@ -26,7 +26,7 @@ const config = parseSystemsConfig({
         language: "1",
         serverTimezone: "Asia/Shanghai",
       },
-      auth: { type: "basic", username: "DEMO_USER", credentialRef: "SAH" },
+      auth: { type: "basic", username: "SAP_USER", credentialRef: "SAH" },
       tls: {
         mode: "pinned",
         fingerprintSha256: "AA".repeat(32),
@@ -88,7 +88,7 @@ function runtimeReader(): RuntimeReader {
         {
           number: "SAHK900001",
           description: "Fixture request",
-          owner: "DEMO_USER",
+          owner: "SAP_USER",
           status: "D",
         },
       ],
@@ -131,7 +131,7 @@ describe("runtime MCP tools", () => {
     const { client, reader } = await setup();
     const dumps = await client.callTool("list_dumps", {
       systemId: "SAH",
-      user: "DEMO_USER",
+      user: "SAP_USER",
       maxResults: 25,
     });
     expect(dumps.structuredContent).toMatchObject({
@@ -139,7 +139,7 @@ describe("runtime MCP tools", () => {
       items: [{ id: "DUMP-1" }],
     });
     expect(reader.listDumps).toHaveBeenCalledWith(expect.anything(), {
-      user: "DEMO_USER",
+      user: "SAP_USER",
       maxResults: 25,
     });
 
@@ -182,7 +182,7 @@ describe("runtime MCP tools", () => {
       items: [{ number: "SAHK900001" }],
     });
     expect(reader.listTransports).toHaveBeenCalledWith(expect.anything(), {
-      user: "DEMO_USER",
+      user: "SAP_USER",
       status: "D",
     });
   });

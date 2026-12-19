@@ -16,7 +16,7 @@ export interface SapSystemConfig {
   kind: string;
   environment: SapEnvironment;
   connection: {
-    protocol: "https";
+    protocol: "http" | "https";
     host: string;
     port: number;
     client: string;
@@ -33,6 +33,16 @@ export interface SapSystemConfig {
     read: boolean;
     adtDevelopmentWrite: boolean;
     businessApiWrite: boolean;
+  };
+  desktopGui?: { sid: string };
+  webgui?: {
+    language: "EN" | "DE" | "IT";
+    displayReports: string[];
+    dateFormat?: string;
+  };
+  debugging?: {
+    autoTriggers: ("http" | "unittest")[];
+    reports: { name: string; line: number; sourceSha256: string }[];
   };
   development: {
     objectNamePatterns: string[];

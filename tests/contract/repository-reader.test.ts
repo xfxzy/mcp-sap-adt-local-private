@@ -75,9 +75,15 @@ async function startRepositoryFixture(
       if (url.pathname.endsWith("/source/main")) {
         response.writeHead(200, {
           "content-type": "text/plain",
-          "content-location": "/sap/bc/adt/programs/programs/ztest/source/main",
+          "content-location": url.pathname.includes("/includes/")
+            ? url.pathname
+            : "/sap/bc/adt/programs/programs/ztest/source/main",
         });
-        response.end("REPORT ztest.\nWRITE 'fixture'.");
+        response.end(
+          url.pathname.includes("/includes/")
+            ? `* include ${url.searchParams.get("version")}.`
+            : "REPORT ztest.\nWRITE 'fixture'.",
+        );
         return;
       }
 
@@ -196,6 +202,29 @@ describe("ADT repository reader", () => {
       source: "REPORT ztest.\nWRITE 'fixture'.",
       uri: "/sap/bc/adt/programs/programs/ztest/source/main",
     });
+  });
+
+  it.each([
+    ["ZTEST_INCLUDE", "active"],
+    ["ZTEST_INCLUDE", "inactive"],
+    ["/ABC/ZTEST_INCLUDE", "active"],
+  ] as const)("reads include %s using its %s version", async (objectName, version) => {
+    const fixture = await startRepositoryFixture();
+    const reader = new AdtRepositoryReader(await createCredentials());
+    const path = `/sap/bc/adt/programs/includes/${encodeURIComponent(objectName.toLowerCase())}/source/main`;
+
+    await expect(
+      reader.readSource(fixture.system, {
+        objectType: "PROG/I",
+        objectName,
+        version,
+      }),
+    ).resolves.toEqual({ source: `* include ${version}.`, uri: path });
+    expect(fixture.methods).toHaveLength(1);
+    const request = new URL(fixture.methods[0].slice(4), "https://localhost");
+    expect(request.pathname).toBe(path);
+    expect(request.searchParams.get("version")).toBe(version);
+    expect(request.searchParams.get("sap-client")).toBe("400");
   });
 
   it("normalizes object structure XML into a stable tree", async () => {

@@ -132,13 +132,22 @@ export class AdtRepositoryReader implements RepositoryReader {
     system: SapSystemConfig,
     params: RepositorySourceParams,
   ): Promise<RepositorySourceResult> {
-    return this.withUtils(system, async (utils) => {
-      const response = await utils.readObjectSource(
-        params.objectType,
-        params.objectName,
-        params.functionGroup,
-        params.version,
-      );
+    return this.withUtils(system, async (utils, connection) => {
+      const response =
+        params.objectType.toUpperCase() === "PROG/I"
+          ? await connection.makeAdtRequest({
+              url: `/sap/bc/adt/programs/includes/${encodeURIComponent(params.objectName.toLowerCase())}/source/main`,
+              method: "GET",
+              params: { version: params.version },
+              timeout: system.limits.requestTimeoutMs,
+              headers: { Accept: "text/plain" },
+            })
+          : await utils.readObjectSource(
+              params.objectType,
+              params.objectName,
+              params.functionGroup,
+              params.version,
+            );
       const uri = optionalAdtUri(
         headerValue(response.headers, "content-location"),
       );
@@ -193,7 +202,10 @@ export class AdtRepositoryReader implements RepositoryReader {
 
   private async withUtils<T>(
     system: SapSystemConfig,
-    operation: (utils: AdtRepositoryUtils) => Promise<T>,
+    operation: (
+      utils: AdtRepositoryUtils,
+      connection: AdtConnectionAdapter,
+    ) => Promise<T>,
   ): Promise<T> {
     const password = await this.credentials.get(system.auth.credentialRef);
     if (!password) {
@@ -213,6 +225,7 @@ export class AdtRepositoryReader implements RepositoryReader {
       const client = new AdtClient(connection);
       return await operation(
         client.getUtils() as unknown as AdtRepositoryUtils,
+        connection,
       );
     } finally {
       await dispatcher.close();

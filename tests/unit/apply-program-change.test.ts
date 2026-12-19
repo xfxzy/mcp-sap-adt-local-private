@@ -68,7 +68,7 @@ function addUpdatePlan(plans: ChangePlanStore): void {
       action: "update",
       programName: "ZR_TEST",
       packageName: "ZLOCAL",
-      transportRequest: "S4HK900001",
+      transportRequest: "DEVK900001",
       description: "Controlled update",
       source: newSource,
       sourceHash: hashProgramSource(newSource),

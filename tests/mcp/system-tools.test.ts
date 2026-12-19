@@ -24,7 +24,7 @@ const config = parseSystemsConfig({
         language: "1",
         serverTimezone: "Asia/Shanghai",
       },
-      auth: { type: "basic", username: "DEMO_USER", credentialRef: "SAH" },
+      auth: { type: "basic", username: "SAP_USER", credentialRef: "SAH" },
       tls: {
         mode: "pinned",
         fingerprintSha256: "AA".repeat(32),
@@ -62,7 +62,7 @@ async function setup(systemsConfig = config) {
       systemInformationAvailable: true,
       system: {
         systemID: "S4H",
-        userName: "DEMO_USER",
+        userName: "SAP_USER",
         client: system.connection.client,
         language: "EN",
       },

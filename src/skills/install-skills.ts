@@ -64,7 +64,10 @@ export async function installSkills(
 export function defaultCodexSkillsPath(): string {
   const root =
     process.env.CODEX_HOME ??
-    join(process.env.USERPROFILE ?? process.cwd(), ".codex");
+    join(
+      process.env.USERPROFILE ?? process.env.HOME ?? process.cwd(),
+      ".codex",
+    );
   return join(root, "skills");
 }
 

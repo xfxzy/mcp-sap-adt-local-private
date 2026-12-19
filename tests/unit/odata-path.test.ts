@@ -6,11 +6,11 @@ describe("OData key paths", () => {
     expect(
       entityPath(
         "A_CostCenter",
-        { ControllingArea: "1000", CostCenter: "1000-1001" },
+        { ControllingArea: "TEST", CostCenter: "TEST-1001" },
         { ControllingArea: "Edm.String", CostCenter: "Edm.String" },
         ["ControllingArea", "CostCenter"],
       ),
-    ).toBe("A_CostCenter(ControllingArea='1000',CostCenter='1000-1001')");
+    ).toBe("A_CostCenter(ControllingArea='TEST',CostCenter='TEST-1001')");
   });
 
   it("escapes a quote in a string key", () => {

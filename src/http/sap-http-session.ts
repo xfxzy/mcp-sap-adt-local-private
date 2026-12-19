@@ -2,7 +2,7 @@ import { STATUS_CODES } from "node:http";
 import { type Dispatcher, request as undiciRequest } from "undici";
 import type { SapSystemConfig } from "../config/types.js";
 import { CookieJar } from "./cookie-jar.js";
-import { SapHttpError } from "./errors.js";
+import { SapHttpError, sapHttpErrorMessage } from "./errors.js";
 import { RateLimiter } from "./rate-limiter.js";
 
 export interface SapRequest {
@@ -54,7 +54,7 @@ export class SapHttpSession {
   constructor(private readonly options: SapHttpSessionOptions) {
     this.baseUrl =
       options.baseUrl ??
-      `https://${options.system.connection.host}:${options.system.connection.port}`;
+      `${options.system.connection.protocol}://${options.system.connection.host}:${options.system.connection.port}`;
     this.maxReadRetries = options.maxReadRetries ?? 1;
     this.retryDelayMs = options.retryDelayMs ?? 100;
     this.rateLimiter =
@@ -104,7 +104,11 @@ export class SapHttpSession {
         if (response.status >= 400) {
           throw new SapHttpError(
             response.status,
-            `SAP HTTP ${response.status} ${response.statusText}`,
+            sapHttpErrorMessage(
+              response.status,
+              response.statusText,
+              response.data,
+            ),
           );
         }
         return response;

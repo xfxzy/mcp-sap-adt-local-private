@@ -18,7 +18,7 @@ const system: SapSystemConfig = {
     language: "1",
     serverTimezone: "Asia/Shanghai",
   },
-  auth: { type: "basic", username: "DEMO_USER", credentialRef: "SAH" },
+  auth: { type: "basic", username: "SAP_USER", credentialRef: "SAH" },
   tls: { mode: "strict" },
   access: {
     read: true,
@@ -35,6 +35,19 @@ const system: SapSystemConfig = {
 };
 
 describe("access policy", () => {
+  it.each(["adt-development", "business-api"] as const)(
+    "rejects HTTP %s writes even if configuration parsing is bypassed",
+    (kind) => {
+      expect(() =>
+        requireWriteAccess(
+          { ...system, connection: { ...system.connection, protocol: "http" } },
+          kind,
+          { allowed: true, writeAllowed: true },
+        ),
+      ).toThrow(/HTTP.*read-only/i);
+    },
+  );
+
   it("requires non-production, write flag, and trusted write TLS", () => {
     expect(() =>
       requireWriteAccess(system, "adt-development", {

@@ -10,6 +10,7 @@ import {
 } from "../skills/install-skills.js";
 import { inspectCertificate } from "../tls/certificate.js";
 import { evaluateCertificate } from "../tls/tls-policy.js";
+import { AdtSystemHealthProbe } from "../tools/read/system-tools.js";
 import { APP_NAME, APP_VERSION } from "../version.js";
 
 interface ConfigOptions {
@@ -88,7 +89,7 @@ export function buildCli(): Command {
     program
       .command("login")
       .argument("<systemId>")
-      .description("Store a SAP password with Windows DPAPI"),
+      .description("Store a SAP password in the platform credential store"),
   ).action(async (systemId: string, options: ConfigOptions) => {
     const context = await createRuntimeContext({ configPath: options.config });
     const system = getSystem(context.config, systemId);
@@ -136,22 +137,38 @@ export function buildCli(): Command {
       : context.config.systems;
     const results = [];
     for (const system of systems) {
+      let credentialPresent: boolean | undefined;
       try {
+        credentialPresent = await context.credentialStore.has(
+          system.auth.credentialRef,
+        );
+        if (system.connection.protocol === "http") {
+          const health = await new AdtSystemHealthProbe(
+            context.credentialStore,
+          ).inspect(system);
+          results.push({
+            systemId: system.id,
+            protocol: system.connection.protocol,
+            credentialPresent,
+            ...health,
+            tls: { applicable: false, writeAllowed: false },
+            access: system.access,
+          });
+          continue;
+        }
         const certificate = await inspectCertificate(system);
         results.push({
           systemId: system.id,
-          credentialPresent: await context.credentialStore.has(
-            system.auth.credentialRef,
-          ),
+          protocol: system.connection.protocol,
+          credentialPresent,
           tls: evaluateCertificate(system.tls, certificate),
           access: system.access,
         });
       } catch (error) {
         results.push({
           systemId: system.id,
-          credentialPresent: await context.credentialStore.has(
-            system.auth.credentialRef,
-          ),
+          protocol: system.connection.protocol,
+          credentialPresent,
           reachable: false,
           error: error instanceof Error ? error.message : inspect(error),
         });

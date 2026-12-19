@@ -1,15 +1,17 @@
 import { readFile } from "node:fs/promises";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SapSystemConfig } from "../../src/config/types.js";
 import type { CredentialStore } from "../../src/credentials/credential-store.js";
 import { RateLimiter } from "../../src/http/rate-limiter.js";
+import { inspectCertificate } from "../../src/tls/certificate.js";
 import { AdtSystemHealthProbe } from "../../src/tools/read/system-tools.js";
 
 const servers: ReturnType<typeof createServer>[] = [];
 
-async function startHealthFixture(): Promise<{
+async function startHealthFixture(protocol: "http" | "https" = "https"): Promise<{
   port: number;
   paths: string[];
 }> {
@@ -17,9 +19,7 @@ async function startHealthFixture(): Promise<{
     new URL("../fixtures/tls/expired-localhost.pfx", import.meta.url),
   );
   const paths: string[] = [];
-  const server = createServer(
-    { pfx, passphrase: "fixture-only" },
-    (request, response) => {
+  const handler: Parameters<typeof createHttpServer>[0] = (request, response) => {
       const url = new URL(request.url ?? "/", "https://localhost");
       paths.push(url.pathname);
       if (request.headers.authorization !== "Basic Zml4dHVyZTpzZWNyZXQ=") {
@@ -48,8 +48,10 @@ async function startHealthFixture(): Promise<{
       }
       response.writeHead(404);
       response.end("not found");
-    },
-  );
+    };
+  const server = protocol === "http"
+    ? createHttpServer(handler)
+    : createServer({ pfx, passphrase: "fixture-only" }, handler);
   servers.push(server);
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
@@ -145,6 +147,27 @@ afterEach(async () => {
 });
 
 describe("ADT system health probe", () => {
+  it("authenticates over configured HTTP without a base URL override", async () => {
+    const fixture = await startHealthFixture("http");
+    const credentials = { get: vi.fn(async () => "secret") } as unknown as CredentialStore;
+    const system = fixtureSystem(fixture.port);
+    system.connection.protocol = "http";
+    system.connection.host = "127.0.0.1";
+    system.tls = { mode: "strict" };
+    await expect(new AdtSystemHealthProbe(credentials).inspect(system)).resolves.toMatchObject({
+      reachable: true,
+      systemInformationAvailable: true,
+      system: { systemID: "FIX", userName: "fixture", client: "400" },
+    });
+    expect(fixture.paths).toHaveLength(2);
+  });
+
+  it("rejects certificate inspection for HTTP before attempting TLS", async () => {
+    const system = fixtureSystem(1);
+    system.connection.protocol = "http";
+    await expect(inspectCertificate(system)).rejects.toThrow(/HTTP.*TLS certificate/i);
+  });
+
   it("parses both health resources and reuses one limiter per system", async () => {
     const fixture = await startHealthFixture();
     const credentials = {

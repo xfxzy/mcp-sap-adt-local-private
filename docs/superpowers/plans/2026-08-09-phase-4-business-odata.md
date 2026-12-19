@@ -137,7 +137,7 @@ git commit -m "feat: parse and validate odata metadata"
 
 ```ts
 it("encodes a composite OData V2 key without accepting raw path text", () => {
-  expect(entityPath("A_CostCenter", { ControllingArea: "1000", CostCenter: "1000-1001" }, keyTypes)).toBe("A_CostCenter(ControllingArea='1000',CostCenter='1000-1001')");
+  expect(entityPath("A_CostCenter", { ControllingArea: "TEST", CostCenter: "TEST-1001" }, keyTypes)).toBe("A_CostCenter(ControllingArea='TEST',CostCenter='TEST-1001')");
 });
 
 it("fetches CSRF and cookies before one PATCH", async () => {

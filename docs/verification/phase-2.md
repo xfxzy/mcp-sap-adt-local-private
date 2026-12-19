@@ -43,7 +43,7 @@ The inventory contract asserts the exact 16 names above. Contract coverage also 
 
 - Mode: `pinned`
 - Certificate status: expired, explicitly allowed for this configured non-production system
-- SHA-256 fingerprint: `A0:A1:A2:A3:A4:A5:A6:A7:A8:A9:AA:AB:AC:AD:AE:AF:B0:B1:B2:B3:B4:B5:B6:B7:B8:B9:BA:BB:BC:BD:BE:BF`
+- SHA-256 fingerprint: `56:6E:88:EA:CD:3D:00:72:C1:AF:53:79:F0:84:C4:47:D8:95:54:07:24:70:8A:49:DE:FA:2C:E5:3D:E8:43:D7`
 - Security boundary: an expired certificate is accepted only when its exact configured fingerprint matches. Hostname mismatch, fingerprint mismatch, and insecure global TLS disablement remain rejected.
 
 ## Live SAH Read Smoke
@@ -61,7 +61,7 @@ read_http_log: EMPTY
 list_transports: EMPTY
 ```
 
-`EMPTY` means the authenticated SAP endpoint was reached and parsed successfully but returned no entries. The table smoke executed the bounded query `SELECT bukrs, butxt FROM t001 WHERE bukrs = '1000'`.
+`EMPTY` means the authenticated SAP endpoint was reached and parsed successfully but returned no entries. The table smoke executed the bounded query `SELECT bukrs, butxt FROM t001 WHERE bukrs = 'TEST'`.
 
 ## Write Boundary
 

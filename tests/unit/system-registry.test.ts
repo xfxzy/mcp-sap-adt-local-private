@@ -18,7 +18,7 @@ const config = parseSystemsConfig({
         language: "1",
         serverTimezone: "Asia/Shanghai",
       },
-      auth: { type: "basic", username: "DEMO_USER", credentialRef: "SAH" },
+      auth: { type: "basic", username: "SAP_USER", credentialRef: "SAH" },
       tls: { mode: "strict" },
       access: {
         read: true,

@@ -200,7 +200,7 @@ git commit -m "feat: add repository source and where used tools"
 ```ts
 const allowed = [
   "SELECT matnr, mtart FROM mara WHERE matnr = '1'",
-  "SELECT a~matnr, b~bwkey FROM mara AS a INNER JOIN mbew AS b ON a~matnr = b~matnr WHERE b~bwkey = '1000'"
+  "SELECT a~matnr, b~bwkey FROM mara AS a INNER JOIN mbew AS b ON a~matnr = b~matnr WHERE b~bwkey = 'TEST'"
 ];
 const blocked = [
   "UPDATE mara SET mtart = 'X'",
@@ -330,7 +330,7 @@ Expected: all commands exit `0` and exact inventory passes.
 
 - [ ] **Step 3: Run read-only SAH smoke checks**
 
-With `LIVE_SAP=SAH`, run the script to call system info, search one known object, read one table structure, execute `SELECT bukrs, butxt FROM t001 WHERE bukrs = '1000'`, and list diagnostic feeds. The script must perform no semantic write and print one line per tool with `PASS`, `EMPTY`, or `SKIP_WITH_REASON`.
+With `LIVE_SAP=SAH`, run the script to call system info, search one known object, read one table structure, execute `SELECT bukrs, butxt FROM t001 WHERE bukrs = 'TEST'`, and list diagnostic feeds. The script must perform no semantic write and print one line per tool with `PASS`, `EMPTY`, or `SKIP_WITH_REASON`.
 
 - [ ] **Step 4: Record and commit the gate**
 

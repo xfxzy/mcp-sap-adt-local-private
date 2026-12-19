@@ -49,6 +49,9 @@ function createPinnedConnector(
 }
 
 export function createSapDispatcher(system: SapSystemConfig): Dispatcher {
+  if (system.connection.protocol === "http") {
+    return new Agent();
+  }
   switch (system.tls.mode) {
     case "strict":
       return new Agent({ connect: { rejectUnauthorized: true } });

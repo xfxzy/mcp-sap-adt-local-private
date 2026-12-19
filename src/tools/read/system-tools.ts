@@ -212,6 +212,17 @@ export function registerSystemTools(
         label: system.label,
         kind: system.kind,
         environment: system.environment,
+        debuggingEnabled: !!system.debugging,
+        ...(system.desktopGui && { desktopGuiEnabled: true, desktopGuiSid: system.desktopGui.sid }),
+        ...(system.webgui && {
+          webguiEnabled: true,
+          webguiLanguage: system.webgui.language,
+          webguiDisplayReports: system.webgui.displayReports,
+        }),
+        ...(system.debugging && {
+          debugReports: system.debugging.reports.map(({ name }) => name),
+          debugAutoTriggers: system.debugging.autoTriggers,
+        }),
         active: dependencies.registry.isActive(system.id),
         tlsMode: system.tls.mode,
         access: system.access,

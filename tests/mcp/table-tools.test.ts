@@ -23,7 +23,7 @@ const config = parseSystemsConfig({
         language: "1",
         serverTimezone: "Asia/Shanghai",
       },
-      auth: { type: "basic", username: "DEMO_USER", credentialRef: "SAH" },
+      auth: { type: "basic", username: "SAP_USER", credentialRef: "SAH" },
       tls: {
         mode: "pinned",
         fingerprintSha256: "AA".repeat(32),
@@ -65,7 +65,7 @@ async function setup() {
     readQuery: vi.fn(async (_system, sql) => ({
       sql,
       columns: ["BUKRS", "BUTXT"],
-      rows: [{ BUKRS: "1000", BUTXT: "Test company" }],
+      rows: [{ BUKRS: "TEST", BUTXT: "Test company" }],
     })),
   };
   const server = createMcpServer();
@@ -112,12 +112,12 @@ describe("table MCP tools", () => {
 
     const data = await client.callTool("read_table", {
       systemId: "SAH",
-      sql: "SELECT bukrs, butxt FROM t001 WHERE bukrs = '1000'",
+      sql: "SELECT bukrs, butxt FROM t001 WHERE bukrs = 'TEST'",
       maxRows: 500,
     });
     expect(data.structuredContent).toMatchObject({
       columns: ["BUKRS", "BUTXT"],
-      rows: [{ BUKRS: "1000", BUTXT: "Test company" }],
+      rows: [{ BUKRS: "TEST", BUTXT: "Test company" }],
     });
     expect(reader.readQuery).toHaveBeenCalledWith(
       expect.anything(),

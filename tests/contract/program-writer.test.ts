@@ -35,7 +35,7 @@ describe("narrow ADT program writer", () => {
       action: "create",
       programName: "ZR_TEST",
       packageName: "ZLOCAL",
-      transportRequest: "S4HK900001",
+      transportRequest: "DEVK900001",
       description: "Controlled create",
       source: "REPORT zr_test.",
     });
@@ -45,7 +45,7 @@ describe("narrow ADT program writer", () => {
       config: {
         programName: "ZR_TEST",
         packageName: "ZLOCAL",
-        transportRequest: "S4HK900001",
+        transportRequest: "DEVK900001",
       },
       options: {
         sourceCode: "REPORT zr_test.",
@@ -69,7 +69,7 @@ describe("narrow ADT program writer", () => {
         action: "update",
         programName: "ZR_TEST",
         packageName: "ZLOCAL",
-        transportRequest: "S4HK900001",
+        transportRequest: "DEVK900001",
         description: "Controlled update",
         source: "REPORT zr_test.",
       }),

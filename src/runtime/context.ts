@@ -1,4 +1,5 @@
 import { join, resolve } from "node:path";
+import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { AuditLog, FileAppendOnlyWriter } from "../audit/audit-log.js";
 import { loadBusinessApis } from "../business-api/load-business-apis.js";
@@ -10,6 +11,11 @@ import {
   NodeCredentialFiles,
 } from "../credentials/credential-store.js";
 import { DpapiRunner } from "../credentials/dpapi-runner.js";
+import { KeychainProtector } from "../credentials/keychain-protector.js";
+import {
+  credentialBackendForPlatform,
+  defaultDataRootForPlatform,
+} from "./platform.js";
 
 export interface RuntimeContext {
   config: SystemsConfig;
@@ -26,12 +32,13 @@ export interface RuntimeContextOptions {
   auditPath?: string;
 }
 
-function localDataRoot(): string {
-  const base = process.env.LOCALAPPDATA ?? process.env.APPDATA;
-  if (!base) {
-    throw new Error("LOCALAPPDATA or APPDATA is required on Windows");
-  }
-  return join(base, "mcp-sap-adt-local");
+export function localDataRoot(): string {
+  return defaultDataRootForPlatform(
+    process.platform,
+    homedir(),
+    process.env.LOCALAPPDATA,
+    process.env.APPDATA,
+  );
 }
 
 export function defaultSystemsConfigPath(): string {
@@ -72,7 +79,9 @@ export async function createRuntimeContext(
     config: await loadSystemsConfig(configPath),
     businessApis: await loadBusinessApis(businessApisPath),
     credentialStore: new CredentialStore(
-      new DpapiRunner(),
+      credentialBackendForPlatform(process.platform) === "dpapi"
+        ? new DpapiRunner()
+        : new KeychainProtector(),
       new NodeCredentialFiles(),
       credentialsPath,
     ),

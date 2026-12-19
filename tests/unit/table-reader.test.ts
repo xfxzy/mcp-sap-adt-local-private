@@ -33,7 +33,7 @@ describe("ADT table response parsing", () => {
         </dataPreview:columns>
         <dataPreview:rows>
           <dataPreview:row>
-            <dataPreview:value>1000</dataPreview:value>
+            <dataPreview:value>TEST</dataPreview:value>
             <dataPreview:value>00123000</dataPreview:value>
           </dataPreview:row>
         </dataPreview:rows>
@@ -41,7 +41,7 @@ describe("ADT table response parsing", () => {
 
     expect(parseDataPreview(xml)).toEqual({
       columns: ["BUKRS", "ACCOUNT"],
-      rows: [{ BUKRS: "1000", ACCOUNT: "00123000" }],
+      rows: [{ BUKRS: "TEST", ACCOUNT: "00123000" }],
     });
   });
 
@@ -83,9 +83,9 @@ describe("ADT table response parsing", () => {
   it("uses rowNumber for the cap and removes the validator-only UP TO suffix", () => {
     expect(
       toDataPreviewSql(
-        "SELECT bukrs FROM t001 WHERE bukrs = '1000' UP TO 10 ROWS",
+        "SELECT bukrs FROM t001 WHERE bukrs = 'TEST' UP TO 10 ROWS",
       ),
-    ).toBe("SELECT bukrs FROM t001 WHERE bukrs = '1000'");
+    ).toBe("SELECT bukrs FROM t001 WHERE bukrs = 'TEST'");
   });
 
   it("transposes on-premise Data Preview columns into rows", () => {
@@ -93,7 +93,7 @@ describe("ADT table response parsing", () => {
       <dataPreview:tableData xmlns:dataPreview="http://www.sap.com/adt/dataPreview">
         <dataPreview:columns>
           <dataPreview:metadata dataPreview:name="BUKRS" dataPreview:type="C" />
-          <dataPreview:dataSet><dataPreview:data>1000</dataPreview:data><dataPreview:data>D002</dataPreview:data></dataPreview:dataSet>
+          <dataPreview:dataSet><dataPreview:data>TEST</dataPreview:data><dataPreview:data>D002</dataPreview:data></dataPreview:dataSet>
         </dataPreview:columns>
         <dataPreview:columns>
           <dataPreview:metadata dataPreview:name="BUTXT" dataPreview:type="C" />
@@ -104,7 +104,7 @@ describe("ADT table response parsing", () => {
     expect(parseDataPreview(xml)).toEqual({
       columns: ["BUKRS", "BUTXT"],
       rows: [
-        { BUKRS: "1000", BUTXT: "Company One" },
+        { BUKRS: "TEST", BUTXT: "Company One" },
         { BUKRS: "D002", BUTXT: "Company Two" },
       ],
     });

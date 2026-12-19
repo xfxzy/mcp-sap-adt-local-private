@@ -19,7 +19,7 @@ const system: SapSystemConfig = {
     language: "1",
     serverTimezone: "Asia/Shanghai",
   },
-  auth: { type: "basic", username: "DEMO_USER", credentialRef: "SAH" },
+  auth: { type: "basic", username: "SAP_USER", credentialRef: "SAH" },
   tls: {
     mode: "pinned",
     fingerprintSha256: "AA".repeat(32),

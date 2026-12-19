@@ -160,7 +160,7 @@ systems:
       serverTimezone: Asia/Shanghai
     auth:
       type: basic
-      username: DEMO_USER
+      username: SAP_USER
       credentialRef: SAH
     tls:
       mode: pinned

@@ -92,7 +92,7 @@ describe("prepareProgramChange", () => {
           programName: "zr_test",
           sourcePath,
           packageName: "ZLOCAL",
-          transportRequest: "S4HK900001",
+          transportRequest: "DEVK900001",
           description: "Controlled update",
         },
       );
@@ -125,7 +125,7 @@ describe("prepareProgramChange", () => {
           programName: "ZR_NEW",
           sourcePath,
           packageName: "ZLOCAL",
-          transportRequest: "S4HK900001",
+          transportRequest: "DEVK900001",
           description: "Controlled create",
         },
       );
@@ -143,7 +143,7 @@ describe("prepareProgramChange", () => {
         programName: "ZR_TEST",
         sourcePath,
         packageName: "ZLOCAL",
-        transportRequest: "S4HK900001",
+        transportRequest: "DEVK900001",
         description: "Controlled change",
       } as const;
 

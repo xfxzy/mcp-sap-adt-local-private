@@ -15,6 +15,9 @@ export function requireWriteAccess(
   tls: TlsDecision,
 ): void {
   requireReadAccess(system);
+  if (system.connection.protocol === "http") {
+    throw new Error(`HTTP SAP system ${system.id} is read-only`);
+  }
   if (system.environment === "production") {
     throw new Error(`Production SAP system ${system.id} is read-only`);
   }

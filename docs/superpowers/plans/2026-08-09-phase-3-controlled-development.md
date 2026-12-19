@@ -55,7 +55,7 @@ git commit -m "feat: validate local z y program changes"
 it("binds an update plan to current and requested hashes", async () => {
   const plan = await prepareProgramChange(deps, {
     systemId: "SAH", action: "update", programName: "ZR_TEST", sourcePath: "C:/work/ZR_TEST.abap",
-    packageName: "ZLOCAL", transportRequest: "S4HK900001", description: "Controlled update"
+    packageName: "ZLOCAL", transportRequest: "DEVK900001", description: "Controlled update"
   });
   expect(plan.expectedHash).toBe(hash("REPORT zr_test.\nWRITE / 'OLD'."));
   expect(plan.request.sourceHash).toBe(hash("REPORT zr_test.\nWRITE / 'NEW'."));

@@ -13,7 +13,7 @@ systems:
       serverTimezone: Asia/Shanghai
     auth:
       type: basic
-      username: DEMO_USER
+      username: SAP_USER
       credentialRef: SAH
     tls:
       mode: pinned
@@ -28,6 +28,37 @@ systems:
       requireTransport: true
     businessApis:
       enabledProfiles: [s4-core-masterdata-approved]
+    limits:
+      requestTimeoutMs: 30000
+      rateLimitPerMin: 60
+      maxSourceLines: 5000
+  # HTTP 客户模板：复制为新的系统条目，并替换系统 ID、主机、端口、client 和账号。
+  - id: HTTP_CUSTOMER
+    label: HTTP 客户测试环境
+    kind: s4hana-op
+    environment: non-production
+    connection:
+      protocol: http
+      host: sap-http.example.invalid
+      port: 8000
+      client: "100"
+      language: ZH
+      serverTimezone: Asia/Shanghai
+    auth:
+      type: basic
+      username: YOUR_SAP_USER
+      credentialRef: HTTP_CUSTOMER
+    tls:
+      mode: strict # HTTP 不使用 TLS；保留此字段以符合统一配置格式。
+    access:
+      read: true
+      adtDevelopmentWrite: false
+      businessApiWrite: false
+    development:
+      objectNamePatterns: ["Z*", "Y*"]
+      requireTransport: true
+    businessApis:
+      enabledProfiles: []
     limits:
       requestTimeoutMs: 30000
       rateLimitPerMin: 60

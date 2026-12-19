@@ -42,11 +42,11 @@ Safety coverage includes:
 
 ## Live SAH Preparation and Apply
 
-Read-only discovery found these modifiable Workbench objects for user `DEMO_USER`:
+Read-only discovery found these modifiable Workbench objects for user `SAP_USER`:
 
-- Request: `DEMO900001` (`TRFUNCTION=K`, `TRSTATUS=D`)
-- User task: `DEMO900002` (`TRFUNCTION=S`, `TRSTATUS=D`)
-- Existing transportable package used by this user: `ZDEMO_USER`
+- Request: `DEVK900001` (`TRFUNCTION=K`, `TRSTATUS=D`)
+- User task: `DEVK900002` (`TRFUNCTION=S`, `TRSTATUS=D`)
+- Existing transportable package used by this user: `ZDEVPKG`
 
 The approved create plan returned:
 
@@ -55,9 +55,9 @@ The approved create plan returned:
 | Plan ID | `67762f74-4295-4e42-a7b5-6815987c44ec` |
 | Action | `create` |
 | Program | `ZR_MCP_ADT_LOCAL_SMOKE` |
-| Package | `ZDEMO_USER` |
-| Transport request | `DEMO900001` |
-| SAP user | `DEMO_USER` |
+| Package | `ZDEVPKG` |
+| Transport request | `DEVK900001` |
+| SAP user | `SAP_USER` |
 | Source SHA-256 | `ed4c04e6d79a17e9dc87f345a944f2ed9096bf30b947bdbf6d7a9b7fea8d49d4` |
 | Result | `PREPARE_ONLY: PASS`, `SAP_WRITE_EXECUTED: NO` |
 
@@ -72,9 +72,9 @@ An independent read-only `verify_z_program` call then returned:
 | Field | Value |
 | --- | --- |
 | Program | `ZR_MCP_ADT_LOCAL_SMOKE` |
-| Package | `ZDEMO_USER` |
+| Package | `ZDEVPKG` |
 | Active | `true` |
 | Source hash | `c20edd561b7719e4516a8171052aa6024a85659c4474e304b4068338dd11a64a` |
 | Hash matches | `true` |
 
-Final SAP state: the approved program is created, active, assigned to package `ZDEMO_USER`, and recorded in task `DEMO900002` under Workbench request `DEMO900001`.
+Final SAP state: the approved program is created, active, assigned to package `ZDEVPKG`, and recorded in task `DEVK900002` under Workbench request `DEVK900001`.

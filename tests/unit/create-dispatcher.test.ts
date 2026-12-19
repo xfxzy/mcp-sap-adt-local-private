@@ -71,4 +71,14 @@ describe("SAP TLS dispatcher", () => {
     });
     await dispatcher.close();
   });
+
+  it("uses a plain HTTP agent without loading TLS options", async () => {
+    const system = pinnedSystem();
+    system.connection.protocol = "http";
+    system.tls = { mode: "strict" };
+    const dispatcher = createSapDispatcher(system);
+    expect(mocks.agentOptions).toEqual([undefined]);
+    expect(mocks.buildConnector).not.toHaveBeenCalled();
+    await dispatcher.close();
+  });
 });

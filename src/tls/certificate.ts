@@ -49,6 +49,9 @@ export function observePeerCertificate(
 export async function inspectCertificate(
   system: SapSystemConfig,
 ): Promise<ObservedCertificate> {
+  if (system.connection.protocol === "http") {
+    throw new Error(`HTTP SAP system ${system.id} has no TLS certificate to inspect`);
+  }
   const ca =
     system.tls.mode === "custom-ca"
       ? await readFile(system.tls.caFile)

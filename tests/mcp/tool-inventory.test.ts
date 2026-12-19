@@ -62,6 +62,44 @@ describe("read tool inventory", () => {
     clients.push(client);
 
     const toolNames = (await client.listTools()).tools.map((tool) => tool.name);
+    for (const name of [
+      "abap_debug",
+      "abap_debug_session",
+      "abap_breakpoints",
+      "abap_debug_report",
+    ]) {
+      const tool = (await client.listTools()).tools.find(
+        (item) => item.name === name,
+      );
+      expect(tool?.inputSchema.required).toContain("systemId");
+    }
+    const end = await client.callTool("abap_debug_session", {
+      systemId: "FIXTURE",
+      action: "end",
+    });
+    expect(end.isError).toBe(true);
+    expect(JSON.stringify(end.content)).toContain("Debugging is not enabled");
+    const debugArgs = { systemId: "FIXTURE", action: "list" };
+    const inactive = await client.callTool("abap_breakpoints", debugArgs);
+    expect(inactive.isError).toBe(true);
+    expect(JSON.stringify(inactive.content)).toContain("is not active");
+    await client.callTool("set_active_systems", { systemIds: ["FIXTURE"] });
+    const disabled = await client.callTool("abap_breakpoints", debugArgs);
+    expect(disabled.isError).toBe(true);
+    expect(JSON.stringify(disabled.content)).toContain(
+      "Debugging is not enabled",
+    );
+    for (const [name, args] of [
+      ["sap_sm37_lookup", {}],
+      ["sap_slg1_lookup", { object: "ZFI" }],
+      ["sap_spro_search", { query: "tax" }],
+      ["sap_gui_run_report", { transaction: "ZDISPLAY", fields: {} }],
+    ] as const) {
+      expect(toolNames).toContain(name);
+      const result = await client.callTool(name, { systemId: "FIXTURE", ...args });
+      expect(result.isError).toBe(true);
+      expect(JSON.stringify(result.content)).toContain("WebGUI is not enabled");
+    }
     const readToolNames = [
       "get_object_structure",
       "list_dumps",
